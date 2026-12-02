@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@300;400;500;600;700&family=Trirong:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ asset('css/pantaloons.css') }}?v=8">
+    <link rel="stylesheet" href="{{ asset('css/pantaloons.css') }}?v=9">
     <style>
         :root {
             --ptl-teal: {{ $siteSettings['primary_color'] ?? '#00b0b5' }};
@@ -522,7 +522,7 @@
         </div>
     </div>
 
-    <script src="{{ asset('js/pantaloons.js') }}?v=7"></script>
+    <script src="{{ asset('js/pantaloons.js') }}?v=8"></script>
     @stack('scripts')
 </body>
 </html>

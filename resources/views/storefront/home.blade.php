@@ -169,7 +169,7 @@
     {{-- 8. FULL-BLEED VIDEO BANNER (Desktop Only) --}}
     @if($videoBanner)
         <section class="ptl-video-banner ptl-desktop-only">
-            <video id="ptlCampaignVideo" autoplay muted loop playsinline poster="{{ $videoBanner->desktop_image_url }}">
+            <video id="ptlCampaignVideo" muted loop playsinline preload="none" poster="{{ $videoBanner->desktop_image_url }}">
                 @if($videoBanner->meta)
                     <source src="{{ $videoBanner->meta }}" type="video/mp4">
                 @endif

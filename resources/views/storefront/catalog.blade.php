@@ -4,37 +4,35 @@
 
 @section('content')
 <div class="ptl-plp-container">
-    {{-- Mobile Video-Exact Sticky Action Bar + Breadcrumb + Centered Title (Video 01:03-01:14) --}}
-    <div class="ptl-mobile-plp-chrome">
-        <nav class="ptl-mobile-plp-crumb">
-            <a href="{{ route('home') }}">Home</a>
-            <span>/</span>
-            <a href="{{ route('shop.index') }}">Collections</a>
-            <span>/</span>
-            <span>{{ $pageTitle }}</span>
-        </nav>
+    {{-- Mobile Video-Exact Breadcrumb + Sticky Action Bar + Centered Title (Video 01:03-01:14) --}}
+    <nav class="ptl-mobile-plp-crumb">
+        <a href="{{ route('home') }}">Home</a>
+        <span>/</span>
+        <a href="{{ route('shop.index') }}">Collections</a>
+        <span>/</span>
+        <span>{{ $pageTitle }}</span>
+    </nav>
 
-        <div class="ptl-mobile-plp-bar">
-            <button type="button" class="ptl-mobile-plp-btn" onclick="ptlOpenMobileFilter('gender')">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
-                <span>GENDER</span>
-            </button>
-            <button type="button" class="ptl-mobile-plp-btn" onclick="ptlOpenModal('ptlMobileSortSheet')">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="15" y2="12"/><line x1="3" y1="18" x2="9" y2="18"/></svg>
-                <span>SORT</span>
+    <div class="ptl-mobile-plp-bar">
+        <button type="button" class="ptl-mobile-plp-btn" onclick="ptlOpenMobileFilter('gender')">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
+            <span>GENDER</span>
+        </button>
+        <button type="button" class="ptl-mobile-plp-btn" onclick="ptlOpenModal('ptlMobileSortSheet')">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="15" y2="12"/><line x1="3" y1="18" x2="9" y2="18"/></svg>
+            <span>SORT</span>
+            <span class="ptl-bar-dot"></span>
+        </button>
+        <button type="button" class="ptl-mobile-plp-btn" onclick="ptlOpenMobileFilter()">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="6" x2="20" y2="6"/><circle cx="9" cy="6" r="2" fill="#fff"/><line x1="4" y1="12" x2="20" y2="12"/><circle cx="15" cy="12" r="2" fill="#fff"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="11" cy="18" r="2" fill="#fff"/></svg>
+            <span>FILTER</span>
+            @if(!empty($activeFilters))
                 <span class="ptl-bar-dot"></span>
-            </button>
-            <button type="button" class="ptl-mobile-plp-btn" onclick="ptlOpenMobileFilter()">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="6" x2="20" y2="6"/><circle cx="9" cy="6" r="2" fill="#fff"/><line x1="4" y1="12" x2="20" y2="12"/><circle cx="15" cy="12" r="2" fill="#fff"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="11" cy="18" r="2" fill="#fff"/></svg>
-                <span>FILTER</span>
-                @if(!empty($activeFilters))
-                    <span class="ptl-bar-dot"></span>
-                @endif
-            </button>
-        </div>
-
-        <h2 class="ptl-mobile-plp-heading">{{ $pageTitle }}</h2>
+            @endif
+        </button>
     </div>
+
+    <h2 class="ptl-mobile-plp-heading">{{ $pageTitle }}</h2>
 
     {{-- Top Row: Exact Pantaloons Collections Header + Rectangular Sort By Box (Desktop) --}}
     <div class="ptl-plp-top-row">

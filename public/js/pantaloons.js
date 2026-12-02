@@ -245,10 +245,14 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // 9. Video Banner Play/Mute Controls
+    // 9. Video Banner Play/Mute Controls (Desktop Only — Avoids Mobile Bandwidth Waste)
     const videoEl = document.getElementById('ptlCampaignVideo');
     const playBtn = document.getElementById('ptlVideoPlayToggle');
     if (videoEl) {
+        if (window.innerWidth > 1024) {
+            videoEl.preload = 'metadata';
+            videoEl.play?.().catch(() => {});
+        }
         playBtn?.addEventListener('click', () => {
             if (videoEl.paused) {
                 videoEl.play();
