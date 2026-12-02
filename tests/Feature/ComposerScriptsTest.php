@@ -27,14 +27,10 @@ class ComposerScriptsTest extends TestCase
     public function test_package_manifest_can_be_rebuilt_in_process_without_shell_commands(): void
     {
         $basePath = base_path();
-        $tempManifest = storage_path('framework/testing/packages-manifest-test.php');
+        $tempManifest = sys_get_temp_dir().DIRECTORY_SEPARATOR.'pantaloons-packages-manifest-test.php';
 
         if (is_file($tempManifest)) {
             @unlink($tempManifest);
-        }
-
-        if (! is_dir(dirname($tempManifest))) {
-            @mkdir(dirname($tempManifest), 0775, true);
         }
 
         $manifest = new PackageManifest(new Filesystem, $basePath, $tempManifest);

@@ -4,11 +4,12 @@
     $discount = $product->effective_discount;
     $showWishlist = $showWishlist ?? true;
     $showQuickView = $showQuickView ?? false;
+    $galleryCount = count($product->all_images);
 @endphp
 
 <div class="ptl-product-card {{ $showQuickView ? 'plp-card-mode' : '' }}" @if(!empty($justInAttr)) data-justin-card="{{ $product->gender }}" @endif>
     <div class="ptl-product-media">
-        <a href="{{ route('product.show', $product->slug) }}">
+        <a href="{{ route('product.show', $product->slug) }}" class="ptl-product-media-link">
             <img src="{{ $product->image_url }}" alt="{{ $product->name }}" loading="lazy">
         </a>
 
@@ -41,6 +42,14 @@
             </div>
         @endif
 
+        @if($showQuickView && $galleryCount > 1)
+            <div class="ptl-card-gallery-dots" aria-hidden="true">
+                @for($d = 0; $d < min($galleryCount, 4); $d++)
+                    <span class="{{ $d === 0 ? 'active' : '' }}"></span>
+                @endfor
+            </div>
+        @endif
+
         @if($showQuickView)
             <button type="button"
                     class="ptl-quickview-bar"
@@ -50,7 +59,7 @@
         @endif
     </div>
 
-    <a href="{{ route('product.show', $product->slug) }}">
+    <a href="{{ route('product.show', $product->slug) }}" class="ptl-product-body-link">
         <div class="ptl-card-brand">{{ $product->brand?->name ?? 'PANTALOONS' }}</div>
         <div class="ptl-card-name" title="{{ $product->name }}">{{ $product->name }}</div>
         <div class="ptl-card-price-row">

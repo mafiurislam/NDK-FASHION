@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@300;400;500;600;700&family=Trirong:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ asset('css/pantaloons.css') }}?v=7">
+    <link rel="stylesheet" href="{{ asset('css/pantaloons.css') }}?v=8">
     <style>
         :root {
             --ptl-teal: {{ $siteSettings['primary_color'] ?? '#00b0b5' }};
@@ -25,7 +25,15 @@
     </div>
 
     {{-- Fixed / Sticky Exact Pantaloons Header (24px Top Bar + 90px Main Header) --}}
-    <div class="ptl-sticky-wrap">
+    <div class="ptl-sticky-wrap {{ request()->routeIs('home') ? 'is-home' : 'is-inner' }}">
+        @if(!request()->routeIs('home'))
+            <button type="button" class="ptl-mobile-deliver-bar" data-open-modal="ptlLocationModal">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                <span>Deliver to</span>
+                <strong id="ptlMobileLocationLabel">location</strong>
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+        @endif
         <div class="ptl-utility-bar">
             <div class="ptl-utility-inner">
                 <div class="ptl-utility-links">
@@ -63,14 +71,23 @@
         <header class="ptl-header">
             <div class="ptl-header-inner">
                 <div class="ptl-header-left">
+                    @if(!request()->routeIs('home'))
+                        <a href="{{ route('home') }}"
+                           class="ptl-mobile-back-btn"
+                           onclick="if (window.history.length > 1) { event.preventDefault(); window.history.back(); }"
+                           aria-label="Go Back">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+                        </a>
+                    @endif
                     <button type="button" class="ptl-mobile-toggle" id="ptlMobileMenuOpen" aria-label="Menu">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
                     </button>
 
                     <a href="{{ route('home') }}" class="ptl-logo-link" aria-label="{{ $siteSettings['site_name'] ?? 'NDK Fashion' }} Home">
                         <img src="{{ \App\Support\MediaUrl::resolve($siteSettings['logo_url'] ?? 'uploads/branding/ndk-fashion-logo.png') }}"
                              alt="{{ $siteSettings['site_name'] ?? 'NDK Fashion' }}"
                              class="ptl-logo-img">
+                        <span class="ptl-mobile-brand-text">{{ $siteSettings['site_name'] ?? 'NDK Fashion' }}</span>
                     </a>
 
                     <ul class="ptl-nav">
@@ -129,20 +146,25 @@
                         <input type="text" name="q" value="{{ request('q') }}" placeholder="Search" class="ptl-search-input">
                     </form>
 
+                    {{-- Mobile Top-Bar Search Trigger (Matches Video Header) --}}
+                    <button type="button" class="ptl-icon-btn ptl-mobile-search-trigger" id="ptlMobileSearchTrigger" title="Search" aria-label="Search">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    </button>
+
                     {{-- Wishlist --}}
                     <a href="{{ route('wishlist.index') }}" class="ptl-icon-btn" title="Wishlist">
                         <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
                         <span class="ptl-icon-badge js-wishlist-count" style="{{ ($wishlistCount ?? 0) > 0 ? '' : 'display:none;' }}">{{ $wishlistCount ?? 0 }}</span>
                     </a>
 
-                    {{-- My Account --}}
+                    {{-- My Account (Desktop Top Bar — Mobile accesses via Drawer) --}}
                     @auth
                         <a href="{{ auth()->user()->isAdmin() ? route('admin.dashboard') : route('customer.account') }}"
-                           class="ptl-icon-btn" title="{{ auth()->user()->name }}">
+                           class="ptl-icon-btn ptl-desktop-account-icon" title="{{ auth()->user()->name }}">
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
                         </a>
                     @else
-                        <button type="button" class="ptl-icon-btn" data-open-modal="ptlLoginModal" title="Login / Register">
+                        <button type="button" class="ptl-icon-btn ptl-desktop-account-icon" data-open-modal="ptlLoginModal" title="Login / Register">
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
                         </button>
                     @endauth
@@ -155,23 +177,17 @@
                 </div>
             </div>
 
-            {{-- Mobile Category Strip Above Search Bar (Requested) + White Rounded Search Bar inside Solid Teal Header --}}
-            <div class="ptl-mobile-top-cats">
-                <a href="{{ route('category.show', 'women') }}" class="{{ request()->is('c/women*') ? 'active' : '' }}">Women</a>
-                <a href="{{ route('category.show', 'men') }}" class="{{ request()->is('c/men*') ? 'active' : '' }}">Men</a>
-                <a href="{{ route('category.show', 'kids') }}" class="{{ request()->is('c/kids*') ? 'active' : '' }}">Kids</a>
-                <a href="{{ route('category.show', 'home-living') }}" class="{{ request()->is('c/home-living*') ? 'active' : '' }}">Home</a>
-                <a href="{{ route('category.show', 'brands') }}" class="{{ request()->is('c/brands*') ? 'active' : '' }}">Brands</a>
-                <a href="{{ route('category.show', 'sale') }}" class="{{ request()->is('c/sale*') ? 'active' : '' }}">Sale</a>
-            </div>
-            <div class="ptl-mobile-search-bar">
-                <form action="{{ route('shop.index') }}" method="GET">
+            {{-- Mobile Search Bar directly below Teal Header (Video 00:00 & 00:35-00:42) --}}
+            <div class="ptl-mobile-search-bar {{ request()->routeIs('home') ? 'is-visible-home' : '' }}" id="ptlMobileSearchBar">
+                <form action="{{ route('shop.index') }}" method="GET" id="ptlMobileSearchForm">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#666666" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                    <input type="text" name="q" value="{{ request('q') }}" placeholder="Search in Pantaloons Store">
+                    <input type="text" name="q" id="ptlMobileSearchInput" value="{{ request('q') }}" placeholder="Search in {{ $siteSettings['site_name'] ?? 'Store' }}" autocomplete="off">
+                    <button type="button" class="ptl-mobile-search-clear" id="ptlMobileSearchClose" aria-label="Close Search">&times;</button>
                 </form>
             </div>
         </header>
     </div>
+    <div class="ptl-mobile-search-backdrop" id="ptlMobileSearchBackdrop"></div>
 
     {{-- Mobile Slide-Out Drawer --}}
     <div class="ptl-drawer-overlay" id="ptlDrawerOverlay"></div>
@@ -436,6 +452,8 @@
                         const p = document.getElementById('ptlModalPin').value.trim();
                         if(p.length===6){
                             document.getElementById('ptlSelectedLocation').textContent = 'Deliver to ' + p;
+                            const ml = document.getElementById('ptlMobileLocationLabel');
+                            if (ml) ml.textContent = p;
                             ptlCloseModal('ptlLocationModal');
                             ptlToast('Delivery pincode set to ' + p + ' (Express Delivery Available!)');
                         } else { ptlToast('Please enter a valid 6-digit pincode'); }
@@ -504,7 +522,7 @@
         </div>
     </div>
 
-    <script src="{{ asset('js/pantaloons.js') }}?v=6"></script>
+    <script src="{{ asset('js/pantaloons.js') }}?v=7"></script>
     @stack('scripts')
 </body>
 </html>

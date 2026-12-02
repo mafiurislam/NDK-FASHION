@@ -13,9 +13,9 @@
     $sizes = $product->sizes ?: ['XS', 'S', 'M', 'L', 'XL'];
 @endphp
 
-<div class="ptl-container" style="padding-bottom:60px;">
+<div class="ptl-container ptl-pdp-page">
     {{-- Breadcrumb --}}
-    <nav class="ptl-breadcrumb">
+    <nav class="ptl-breadcrumb ptl-pdp-breadcrumb">
         <a href="{{ route('home') }}">Home</a>
         @if($product->category?->parent)
             <span>/</span>
@@ -26,17 +26,75 @@
             <a href="{{ route('category.show', $product->category->slug) }}">{{ $product->category->name }}</a>
         @endif
         <span>/</span>
-        <span style="color:#111;">{{ $product->name }}</span>
+        <span class="ptl-crumb-current">{{ $product->name }}</span>
     </nav>
 
     <div class="ptl-pdp-layout">
-        {{-- Left Column: 2-Col Portrait Gallery Grid --}}
-        <div class="ptl-pdp-gallery">
-            @foreach($images as $img)
-                <div class="ptl-pdp-gallery-item">
-                    <img src="{{ $img }}" alt="{{ $product->name }}">
+        {{-- Left Column: Desktop 2-Col Portrait Grid | Mobile Swipeable Peeking Gallery + Thumbnails (Video 01:15-01:26 & 01:40-01:49) --}}
+        <div class="ptl-pdp-gallery-wrap">
+            <div class="ptl-pdp-gallery" id="ptlPdpGallery">
+                @foreach($images as $imgIdx => $img)
+                    <div class="ptl-pdp-gallery-item" data-pdp-slide="{{ $imgIdx }}">
+                        <img src="{{ $img }}" alt="{{ $product->name }} - View {{ $imgIdx + 1 }}" loading="{{ $imgIdx === 0 ? 'eager' : 'lazy' }}">
+                        @if($imgIdx === 0 && $similarProducts->isNotEmpty())
+                            <button type="button"
+                                    class="ptl-pdp-similar-pill"
+                                    onclick="document.getElementById('ptlSimilarSection')?.scrollIntoView({behavior:'smooth'})">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+                                <span>Similar</span>
+                            </button>
+                        @endif
+                    </div>
+                @endforeach
+
+                {{-- Mobile Quick Product Info Summary Slide (Video 01:42-01:43) --}}
+                <div class="ptl-pdp-gallery-item ptl-pdp-info-slide" data-pdp-slide="{{ count($images) }}">
+                    <img src="{{ $images[0] }}" alt="{{ $product->name }} Info" loading="lazy">
+                    <div class="ptl-pdp-info-slide-overlay">
+                        <div class="ptl-info-slide-icon">i</div>
+                        <div class="ptl-info-slide-title">Product<br>Info</div>
+                        <div class="ptl-info-slide-row">
+                            <span>Brand</span>
+                            <strong>{{ $product->brand?->name ?? 'Pantaloons' }}</strong>
+                        </div>
+                        <div class="ptl-info-slide-row">
+                            <span>Material</span>
+                            <strong>{{ $product->material ?: 'Cotton Blend' }}</strong>
+                        </div>
+                        <div class="ptl-info-slide-row">
+                            <span>Fit</span>
+                            <strong>{{ $product->fit ?: 'Regular Fit' }}</strong>
+                        </div>
+                        <button type="button"
+                                class="ptl-info-slide-more"
+                                onclick="document.getElementById('ptlPdpDetailsAnchor')?.scrollIntoView({behavior:'smooth'})">
+                            + MORE DETAIL
+                        </button>
+                    </div>
                 </div>
-            @endforeach
+            </div>
+
+            {{-- Interactive Mobile Thumbnail Strip + Slide Counter (Two-way synced with Gallery) --}}
+            <div class="ptl-pdp-thumb-bar">
+                <div class="ptl-pdp-thumbs" id="ptlPdpThumbs">
+                    @foreach($images as $imgIdx => $img)
+                        <button type="button"
+                                class="ptl-pdp-thumb-btn {{ $imgIdx === 0 ? 'active' : '' }}"
+                                data-pdp-thumb="{{ $imgIdx }}"
+                                aria-label="View image {{ $imgIdx + 1 }}">
+                            <img src="{{ $img }}" alt="{{ $product->name }} thumbnail {{ $imgIdx + 1 }}" loading="lazy">
+                        </button>
+                    @endforeach
+                    <button type="button"
+                            class="ptl-pdp-thumb-btn ptl-pdp-thumb-info"
+                            data-pdp-thumb="{{ count($images) }}"
+                            aria-label="Product Info">
+                        <span>i</span>
+                        <small>Info</small>
+                    </button>
+                </div>
+                <span class="ptl-pdp-slide-counter" id="ptlPdpSlideCounter">1 / {{ count($images) + 1 }}</span>
+            </div>
         </div>
 
         {{-- Right Column: Product Info & Actions --}}
@@ -134,28 +192,45 @@
                     Body Measurement: Selected Size {{ $sizes[1] ?? $sizes[0] }} — Standard Pantaloons Fit
                 </div>
 
-                {{-- Sticky / Primary Action Buttons --}}
+                {{-- Sticky / Primary Action Buttons (Video 01:17-01:49 Dual Teal Pill Bar) --}}
                 <div class="ptl-pdp-actions">
                     <button type="submit" class="ptl-btn-pill ptl-btn-outline"
                             onclick="document.getElementById('ptlBuyNowFlag').value='1'">
-                        BUY NOW
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+                        <span>BUY NOW</span>
                     </button>
                     <button type="submit" class="ptl-btn-pill"
                             onclick="document.getElementById('ptlBuyNowFlag').value='0'">
-                        ADD TO BAG
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+                        <span>ADD TO BAG</span>
                     </button>
                 </div>
             </form>
 
-            {{-- Express Delivery Pincode Card --}}
-            <div class="ptl-pdp-box">
-                <div style="font-weight:700;font-size:13.5px;margin-bottom:8px;">Express Delivery &amp; Store Pickup</div>
-                <form id="ptlPincodeForm" style="display:flex;gap:8px;">
+            {{-- Express Delivery & Store Pickup Card (Video 01:17 & 01:21) --}}
+            <div class="ptl-pdp-box ptl-pdp-delivery-card">
+                <div class="ptl-delivery-row">
+                    <div class="ptl-delivery-info">
+                        <strong>Express Delivery Available</strong>
+                        <span>Enter pincode to view actual delivery dates</span>
+                    </div>
+                    <button type="button" class="ptl-delivery-action" onclick="document.getElementById('ptlPincodeInput')?.focus()">
+                        Enter Pincode
+                    </button>
+                </div>
+                <form id="ptlPincodeForm" style="display:flex;gap:8px;margin-top:10px;">
                     <input type="text" id="ptlPincodeInput" maxlength="6" placeholder="Enter 6-digit Pincode"
                            style="flex:1;border:1px solid #d5d5d5;border-radius:999px;padding:8px 14px;font-size:13px;outline:none;">
                     <button type="submit" class="ptl-btn-pill ptl-btn-outline" style="padding:7px 18px;font-size:11.5px;">CHECK</button>
                 </form>
                 <div id="ptlPincodeResult" style="display:none;"></div>
+                <div class="ptl-delivery-row ptl-delivery-row-sep">
+                    <div class="ptl-delivery-info">
+                        <strong>Need it faster? Store Pickup available</strong>
+                        <span>Reserve online &amp; collect from nearest store</span>
+                    </div>
+                    <button type="button" class="ptl-delivery-action" data-open-modal="ptlInstoreModal">Check</button>
+                </div>
             </div>
 
             {{-- Trust USPs Row --}}
@@ -187,23 +262,27 @@
                 </div>
             @endif
 
-            {{-- Product Info Tabs --}}
-            <div class="ptl-tabs-header">
+            {{-- Product Info Tabs (Video 01:18 & 01:44) --}}
+            <div class="ptl-tabs-header" id="ptlPdpDetailsAnchor">
                 <button type="button" class="ptl-tab-btn active" onclick="ptlSwitchPdpTab('detail', this)">Product Detail</button>
                 <button type="button" class="ptl-tab-btn" onclick="ptlSwitchPdpTab('know', this)">Know Your Product</button>
                 <button type="button" class="ptl-tab-btn" onclick="ptlSwitchPdpTab('mfg', this)">Manufacturing Details</button>
             </div>
 
             <div id="ptlTab-detail" class="ptl-pdp-tab-panel">
+                <div class="ptl-pdp-tab-subtitle">
+                    {{ $product->name }} By <strong>{{ $product->brand?->name ?? 'Pantaloons' }}</strong>
+                </div>
                 <div class="ptl-spec-grid">
-                    <div><span style="color:#777;">Brand:</span> <strong>{{ $product->brand?->name ?? 'Pantaloons' }}</strong></div>
-                    <div><span style="color:#777;">Pattern:</span> <strong>{{ $product->pattern ?: 'Solid' }}</strong></div>
-                    <div><span style="color:#777;">Occasion:</span> <strong>{{ $product->occasion ?: 'Casual' }}</strong></div>
-                    <div><span style="color:#777;">Material:</span> <strong>{{ $product->material ?: 'Cotton Blend' }}</strong></div>
-                    <div><span style="color:#777;">Fit:</span> <strong>{{ $product->fit ?: 'Regular Fit' }}</strong></div>
-                    <div><span style="color:#777;">Neck:</span> <strong>{{ $product->neck ?: 'Standard' }}</strong></div>
-                    <div><span style="color:#777;">Sleeve:</span> <strong>{{ $product->sleeve ?: 'Regular' }}</strong></div>
-                    <div><span style="color:#777;">Wash Care:</span> <strong>{{ $product->wash_care ?: 'Machine Wash' }}</strong></div>
+                    <div class="ptl-spec-item"><span class="ptl-spec-lbl">Fit</span><strong>{{ $product->fit ?: 'Regular Fit' }}</strong></div>
+                    <div class="ptl-spec-item"><span class="ptl-spec-lbl">Product Material</span><strong>{{ $product->material ?: 'Cotton Blend' }}</strong></div>
+                    <div class="ptl-spec-item"><span class="ptl-spec-lbl">Brand</span><strong>{{ $product->brand?->name ?? 'Pantaloons' }}</strong></div>
+                    <div class="ptl-spec-item"><span class="ptl-spec-lbl">Color</span><strong>{{ $product->color ?: 'Standard' }}</strong></div>
+                    <div class="ptl-spec-item"><span class="ptl-spec-lbl">Pattern</span><strong>{{ $product->pattern ?: 'Solid' }}</strong></div>
+                    <div class="ptl-spec-item"><span class="ptl-spec-lbl">Occasion</span><strong>{{ $product->occasion ?: 'Casual' }}</strong></div>
+                    <div class="ptl-spec-item"><span class="ptl-spec-lbl">Neck</span><strong>{{ $product->neck ?: 'Standard' }}</strong></div>
+                    <div class="ptl-spec-item"><span class="ptl-spec-lbl">Sleeve</span><strong>{{ $product->sleeve ?: 'Regular' }}</strong></div>
+                    <div class="ptl-spec-item"><span class="ptl-spec-lbl">Wash Care</span><strong>{{ $product->wash_care ?: 'Machine Wash' }}</strong></div>
                 </div>
             </div>
             <div id="ptlTab-know" class="ptl-pdp-tab-panel" style="display:none;padding:16px 0;font-size:13.5px;color:#444;line-height:1.7;">
@@ -213,16 +292,23 @@
                 {{ $product->manufacturing_details ?: 'Manufactured & Marketed by Aditya Birla Fashion and Retail Limited. Country of Origin: India.' }}
             </div>
 
-            {{-- Delivery & Returns + Reviews Accordions --}}
-            <details class="ptl-filter-group" open>
-                <summary><span>DELIVERY &amp; RETURNS</span><span>▾</span></summary>
-                <p style="font-size:13px;color:#555;margin:10px 0 0;line-height:1.6;">
+            {{-- EAN / Delivery & Returns / Reviews Accordions (Video 01:18 & 01:44-01:47) --}}
+            <details class="ptl-filter-group ptl-pdp-accordion">
+                <summary><span>EAN / SKU</span><span class="ptl-acc-plus">+</span></summary>
+                <p style="font-size:13px;color:#555;margin:0 0 12px;line-height:1.6;">
+                    Style Code / SKU: <strong>{{ $product->sku }}</strong>
+                </p>
+            </details>
+
+            <details class="ptl-filter-group ptl-pdp-accordion" open>
+                <summary><span>DELIVERY &amp; RETURNS</span><span class="ptl-acc-plus">+</span></summary>
+                <p style="font-size:13px;color:#555;margin:0 0 12px;line-height:1.6;">
                     Easy returns and exchanges within 30 days of delivery. Enjoy an extended 60-day return window exclusively for 7-Star Greencard Members. All India FREE Shipping on Orders above ₹{{ $siteSettings['free_shipping_threshold'] ?? '1000' }}*.
                 </p>
             </details>
 
-            <details class="ptl-filter-group" open>
-                <summary><span>RATINGS AND REVIEWS ({{ $product->reviews->count() }})</span><span>▾</span></summary>
+            <details class="ptl-filter-group ptl-pdp-accordion" open>
+                <summary><span>RATINGS AND REVIEWS ({{ $product->reviews->count() }})</span><span class="ptl-acc-plus">+</span></summary>
                 <div style="margin-top:12px;">
                     @forelse($product->reviews as $rev)
                         <div style="border-bottom:1px solid #f0f0f0;padding:10px 0;">
@@ -263,7 +349,7 @@
 
     {{-- Similar Products Carousel --}}
     @if($similarProducts->isNotEmpty())
-        <section class="ptl-section" style="margin-top:24px;">
+        <section class="ptl-section" id="ptlSimilarSection" style="margin-top:24px;">
             <div class="ptl-section-head">
                 <h2 class="ptl-section-title">Similar Products</h2>
             </div>

@@ -16,25 +16,45 @@ document.addEventListener('DOMContentLoaded', () => {
         window.__ptlToastTimer = setTimeout(() => toast.classList.remove('show'), 2600);
     };
 
-    // 1. Hero Carousel
+    // 1. Hero Carousel (Desktop Transform + Mobile Touch Scroll-Snap)
     const heroTrack = document.getElementById('ptlHeroTrack');
     if (heroTrack) {
-        const slides = heroTrack.querySelectorAll('.ptl-hero-slide');
+        const slides = Array.from(heroTrack.querySelectorAll('.ptl-hero-slide'));
         const dots = document.querySelectorAll('.ptl-hero-dot');
         let current = 0;
         let timer = null;
+        const isMobileHero = () => window.innerWidth <= 1024;
+
+        const updateDots = (idx) => {
+            current = idx;
+            dots.forEach((d, i) => d.classList.toggle('active', i === current));
+        };
 
         const goTo = (index) => {
             if (!slides.length) return;
-            current = (index + slides.length) % slides.length;
-            heroTrack.style.transform = `translateX(-${current * 100}%)`;
-            dots.forEach((d, i) => d.classList.toggle('active', i === current));
+            const targetIdx = (index + slides.length) % slides.length;
+            updateDots(targetIdx);
+            if (isMobileHero()) {
+                const targetSlide = slides[targetIdx];
+                if (targetSlide) {
+                    heroTrack.scrollTo({ left: Math.max(0, targetSlide.offsetLeft - 12), behavior: 'smooth' });
+                }
+            } else {
+                heroTrack.style.transform = `translateX(-${targetIdx * 100}%)`;
+            }
         };
 
         const startAuto = () => {
             clearInterval(timer);
             timer = setInterval(() => goTo(current + 1), 5000);
         };
+
+        heroTrack.addEventListener('scroll', () => {
+            if (!isMobileHero() || !slides.length) return;
+            const slideWidth = slides[0].getBoundingClientRect().width + 10;
+            const idx = Math.min(slides.length - 1, Math.max(0, Math.round(heroTrack.scrollLeft / Math.max(1, slideWidth))));
+            if (idx !== current) updateDots(idx);
+        }, { passive: true });
 
         document.getElementById('ptlHeroPrev')?.addEventListener('click', () => { goTo(current - 1); startAuto(); });
         document.getElementById('ptlHeroNext')?.addEventListener('click', () => { goTo(current + 1); startAuto(); });
@@ -425,6 +445,123 @@ document.addEventListener('DOMContentLoaded', () => {
             const max = Math.max(1, storyTrack.scrollWidth - storyTrack.clientWidth);
             const pct = Math.min(1, Math.max(0, storyTrack.scrollLeft / max));
             storyThumb.style.transform = `translateX(${pct * 150}%)`;
+        }, { passive: true });
+    }
+
+    // 18. Mobile Search Bar Focus Overlay (Video 00:35-00:42)
+    const mobileSearchBar = document.getElementById('ptlMobileSearchBar');
+    const mobileSearchInput = document.getElementById('ptlMobileSearchInput');
+    const mobileSearchTrigger = document.getElementById('ptlMobileSearchTrigger');
+    const mobileSearchClose = document.getElementById('ptlMobileSearchClose');
+    const mobileSearchBackdrop = document.getElementById('ptlMobileSearchBackdrop');
+
+    const openMobileSearch = (focusInput = true) => {
+        if (!mobileSearchBar) return;
+        mobileSearchBar.classList.add('is-open', 'is-focused');
+        mobileSearchBackdrop?.classList.add('open');
+        if (focusInput && mobileSearchInput) {
+            setTimeout(() => mobileSearchInput.focus(), 40);
+        }
+    };
+
+    const closeMobileSearch = () => {
+        if (!mobileSearchBar) return;
+        mobileSearchBar.classList.remove('is-open', 'is-focused');
+        mobileSearchBackdrop?.classList.remove('open');
+        mobileSearchInput?.blur();
+    };
+
+    mobileSearchTrigger?.addEventListener('click', () => openMobileSearch(true));
+    mobileSearchInput?.addEventListener('focus', () => openMobileSearch(false));
+    mobileSearchBackdrop?.addEventListener('click', closeMobileSearch);
+    mobileSearchClose?.addEventListener('click', () => {
+        if (mobileSearchInput && mobileSearchInput.value.trim() !== '') {
+            mobileSearchInput.value = '';
+            mobileSearchInput.focus();
+        } else {
+            closeMobileSearch();
+        }
+    });
+
+    // 19. Mobile PLP Floating Scroll Counter Pill (Video 01:06 & 01:10)
+    const plpGrid = document.getElementById('ptlPlpProductGrid');
+    const scrollPill = document.getElementById('ptlMobileScrollPill');
+    const scrollCountEl = document.getElementById('ptlMobileScrollCount');
+    if (plpGrid && scrollPill && scrollCountEl) {
+        const total = Number(plpGrid.getAttribute('data-total-count') || 0);
+        const cards = Array.from(plpGrid.querySelectorAll('.ptl-product-card'));
+        const updateScrollPill = () => {
+            if (window.innerWidth > 1024 || total <= 0) {
+                scrollPill.classList.remove('show');
+                return;
+            }
+            const y = window.scrollY;
+            if (y > 220) {
+                let seen = 1;
+                const viewportMid = window.innerHeight * 0.55;
+                cards.forEach((card, idx) => {
+                    if (card.getBoundingClientRect().top <= viewportMid) {
+                        seen = idx + 1;
+                    }
+                });
+                scrollCountEl.textContent = `${Math.min(seen, total)}/${total}`;
+                scrollPill.classList.add('show');
+            } else {
+                scrollPill.classList.remove('show');
+            }
+        };
+        window.addEventListener('scroll', updateScrollPill, { passive: true });
+    }
+
+    // 20. Mobile PDP Swipeable Gallery <-> Thumbnail Strip Two-Way Sync (Video 01:15-01:26 & 01:40-01:49)
+    const pdpGallery = document.getElementById('ptlPdpGallery');
+    const pdpThumbs = Array.from(document.querySelectorAll('[data-pdp-thumb]'));
+    const pdpCounter = document.getElementById('ptlPdpSlideCounter');
+    if (pdpGallery && pdpThumbs.length) {
+        const slides = Array.from(pdpGallery.querySelectorAll('[data-pdp-slide]'));
+        const totalSlides = slides.length;
+
+        const setActiveThumb = (idx) => {
+            pdpThumbs.forEach((btn, i) => {
+                const active = i === idx;
+                btn.classList.toggle('active', active);
+                if (active) {
+                    btn.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' });
+                }
+            });
+            if (pdpCounter) {
+                pdpCounter.textContent = `${idx + 1} / ${totalSlides}`;
+            }
+        };
+
+        pdpThumbs.forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const idx = Number(btn.getAttribute('data-pdp-thumb') || 0);
+                const target = slides[idx];
+                if (target) {
+                    pdpGallery.scrollTo({ left: Math.max(0, target.offsetLeft - 12), behavior: 'smooth' });
+                    setActiveThumb(idx);
+                }
+            });
         });
+
+        let pdpScrollTick = null;
+        pdpGallery.addEventListener('scroll', () => {
+            if (window.innerWidth > 1024 || !slides.length) return;
+            clearTimeout(pdpScrollTick);
+            pdpScrollTick = setTimeout(() => {
+                const center = pdpGallery.scrollLeft + pdpGallery.clientWidth * 0.35;
+                let closest = 0;
+                let minDist = Infinity;
+                slides.forEach((slide, idx) => {
+                    const dist = Math.abs(slide.offsetLeft - center);
+                    if (dist < minDist) {
+                        minDist = dist;
+                        closest = idx;
+                    }
+                });
+                setActiveThumb(closest);
+            }, 60);
+        }, { passive: true });
     }
 });

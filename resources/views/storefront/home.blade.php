@@ -88,11 +88,15 @@
             <button type="button" class="ptl-side-arrow ptl-side-next ptl-desktop-only" id="ptlStandoutNext" style="right:-20px;" aria-label="Next Look">&#10095;</button>
             <script type="application/json" id="ptlStandoutData">{!! $standoutJson->toJson() !!}</script>
 
-            {{-- Mobile Peeking Standout Lookbook Slider (Screenshot 2) --}}
+            {{-- Mobile Peeking Standout Lookbook Slider (Video 00:05-00:15) --}}
             <div class="ptl-mobile-standout-scroll">
                 @foreach($standoutBanners as $look)
                     <a href="{{ url($look->link_url) }}" class="ptl-mobile-standout-card">
                         <img src="{{ $look->desktop_image_url }}" alt="{{ $look->title }}" loading="lazy">
+                        <span class="ptl-mobile-standout-pill">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+                            <span>{{ $look->cta_text ?: 'Shop All' }}</span>
+                        </span>
                     </a>
                 @endforeach
             </div>
