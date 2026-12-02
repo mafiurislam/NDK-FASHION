@@ -1,0 +1,12 @@
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Block direct access to sensitive files and directories
+    RewriteRule ^(\.env.*|\.git|\.agents|\.mcp\.json|boost\.json|AGENTS\.md|CLAUDE\.md|deploy-hostinger\.sh|phpunit\.xml|package\.json|vite\.config\.js|composer\.(json|lock)|artisan|database|storage|bootstrap|app|config|resources|routes|tests|vendor)(/.*)?$ - [F,L,NC]
+
+    # Route all storefront and admin requests cleanly into Laravel's /public folder
+    RewriteCond %{REQUEST_URI} !^/public/
+    RewriteRule ^(.*)$ public/$1 [L,QSA]
+</IfModule>
+
+Options -Indexes

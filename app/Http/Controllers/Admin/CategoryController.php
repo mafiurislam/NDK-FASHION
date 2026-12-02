@@ -1,0 +1,103 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\Category;
+use App\Services\ImageUploadService;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Str;
+use Illuminate\View\View;
+
+class CategoryController extends Controller
+{
+    public function __construct(private readonly ImageUploadService $uploader) {}
+
+    public function index(): View
+    {
+        $categories = Category::query()
+            ->with('parent')
+            ->withCount('products')
+            ->orderBy('parent_id')
+            ->orderBy('sort_order')
+            ->paginate(20);
+
+        return view('admin.categories.index', ['categories' => $categories]);
+    }
+
+    public function create(): View
+    {
+        return view('admin.categories.form', [
+            'category' => new Category(['is_active' => true, 'sort_order' => 0]),
+            'parents' => Category::query()->whereNull('parent_id')->orderBy('sort_order')->get(),
+        ]);
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $data = $this->validatedData($request);
+        Category::query()->create($data);
+
+        return redirect()->route('admin.categories.index')->with('success', 'Category created successfully!');
+    }
+
+    public function edit(Category $category): View
+    {
+        return view('admin.categories.form', [
+            'category' => $category,
+            'parents' => Category::query()->whereNull('parent_id')->where('id', '!=', $category->id)->orderBy('sort_order')->get(),
+        ]);
+    }
+
+    public function update(Request $request, Category $category): RedirectResponse
+    {
+        $data = $this->validatedData($request, $category);
+        $category->update($data);
+
+        return redirect()->route('admin.categories.index')->with('success', 'Category updated successfully!');
+    }
+
+    public function destroy(Category $category): RedirectResponse
+    {
+        $category->delete();
+
+        return redirect()->route('admin.categories.index')->with('success', 'Category deleted.');
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function validatedData(Request $request, ?Category $category = null): array
+    {
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:120'],
+            'slug' => ['nullable', 'string', 'max:140', 'unique:categories,slug,'.($category?->id ?? 'NULL')],
+            'parent_id' => ['nullable', 'exists:categories,id'],
+            'section_group' => ['nullable', 'string', 'max:80'],
+            'description' => ['nullable', 'string'],
+            'image_url' => ['nullable', 'string', 'max:600'],
+            'image_file' => ['nullable', 'image', 'max:4096'],
+            'sort_order' => ['nullable', 'integer'],
+        ]);
+
+        $imagePath = $category?->image;
+        if ($request->hasFile('image_file')) {
+            $imagePath = $this->uploader->upload($request->file('image_file'), 'categories');
+        } elseif (! empty($validated['image_url'])) {
+            $imagePath = trim($validated['image_url']);
+        }
+
+        return [
+            'name' => $validated['name'],
+            'slug' => $validated['slug'] ? Str::slug($validated['slug']) : Str::slug($validated['name']),
+            'parent_id' => $validated['parent_id'] ?? null,
+            'section_group' => $validated['section_group'] ?? null,
+            'description' => $validated['description'] ?? null,
+            'image' => $imagePath,
+            'sort_order' => (int) ($validated['sort_order'] ?? 0),
+            'show_in_nav' => $request->boolean('show_in_nav'),
+            'is_active' => $request->boolean('is_active'),
+        ];
+    }
+}
