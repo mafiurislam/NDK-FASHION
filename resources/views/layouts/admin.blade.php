@@ -5,10 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Dashboard') — Pantaloons Admin</title>
+    <link rel="icon" type="image/png" href="{{ asset('uploads/branding/ndk-fashion-logo.png') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ asset('css/admin.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/admin.css') }}?v=2">
 </head>
 <body>
 <div class="adm-shell">
@@ -18,7 +19,7 @@
     <aside class="adm-sidebar" id="admSidebar">
         <div class="adm-brand">
             <a href="{{ route('admin.dashboard') }}" class="adm-brand-badge">
-                <span class="adm-brand-logo">P</span>
+                <img src="{{ asset('uploads/branding/ndk-fashion-logo.png') }}" alt="NDK Fashion" class="adm-brand-logo">
                 <div>
                     <div style="font-size:15px;font-weight:800;letter-spacing:0.6px;color:#fff;">PANTALOONS</div>
                     <div style="font-size:11px;color:#67e8f9;font-weight:600;">Dynamic Admin CMS</div>

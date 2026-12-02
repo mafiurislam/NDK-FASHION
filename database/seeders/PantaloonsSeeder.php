@@ -435,7 +435,7 @@ class PantaloonsSeeder extends Seeder
         $settings = [
             ['key' => 'site_name', 'value' => 'Pantaloons', 'group' => 'general', 'label' => 'Store Name', 'type' => 'text'],
             ['key' => 'site_tagline', 'value' => 'Spark Your Imagination', 'group' => 'general', 'label' => 'Store Tagline', 'type' => 'text'],
-            ['key' => 'logo_url', 'value' => 'https://imagescdn.pantaloons.com/img/app/brands/pantaloons/pantaloons-logo-v2.svg', 'group' => 'general', 'label' => 'Logo URL', 'type' => 'image'],
+            ['key' => 'logo_url', 'value' => 'uploads/branding/ndk-fashion-logo.png', 'group' => 'general', 'label' => 'Logo URL', 'type' => 'image'],
             ['key' => 'primary_color', 'value' => '#00b0b5', 'group' => 'general', 'label' => 'Brand Primary Color', 'type' => 'color'],
             ['key' => 'accent_color', 'value' => '#f9c922', 'group' => 'general', 'label' => 'Brand Accent Yellow', 'type' => 'color'],
             ['key' => 'currency_symbol', 'value' => '₹', 'group' => 'general', 'label' => 'Currency Symbol', 'type' => 'text'],

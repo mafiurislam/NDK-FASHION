@@ -59,17 +59,13 @@ a { text-decoration: none; color: inherit; }
 }
 
 .adm-brand-logo {
-    width: 38px;
-    height: 38px;
-    border-radius: 12px;
-    background: linear-gradient(135deg, #00d2d3 0%, #00b0b5 50%, #f9c922 100%);
-    color: #0f172a;
-    font-weight: 800;
-    font-size: 18px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    box-shadow: 0 6px 18px rgba(0, 176, 181, 0.4);
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    object-fit: contain;
+    display: block;
+    flex-shrink: 0;
+    box-shadow: 0 6px 18px rgba(0, 176, 181, 0.35);
 }
 
 .adm-nav-scroll {

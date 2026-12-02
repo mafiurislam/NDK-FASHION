@@ -5,10 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', ($siteSettings['site_name'] ?? 'Pantaloons') . ' Online Store – ' . ($siteSettings['site_tagline'] ?? 'Spark Your Imagination'))</title>
+    <link rel="icon" type="image/png" href="{{ \App\Support\MediaUrl::resolve($siteSettings['logo_url'] ?? 'uploads/branding/ndk-fashion-logo.png') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@300;400;500;600;700&family=Trirong:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ asset('css/pantaloons.css') }}?v=6">
+    <link rel="stylesheet" href="{{ asset('css/pantaloons.css') }}?v=7">
     <style>
         :root {
             --ptl-teal: {{ $siteSettings['primary_color'] ?? '#00b0b5' }};
@@ -66,9 +67,9 @@
                         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
                     </button>
 
-                    <a href="{{ route('home') }}" class="ptl-logo-link" aria-label="Pantaloons Home">
-                        <img src="{{ \App\Support\MediaUrl::resolve($siteSettings['logo_url'] ?? 'https://imagescdn.pantaloons.com/img/app/brands/pantaloons/pantaloons-logo-v2.svg') }}"
-                             alt="{{ $siteSettings['site_name'] ?? 'Pantaloons' }}"
+                    <a href="{{ route('home') }}" class="ptl-logo-link" aria-label="{{ $siteSettings['site_name'] ?? 'NDK Fashion' }} Home">
+                        <img src="{{ \App\Support\MediaUrl::resolve($siteSettings['logo_url'] ?? 'uploads/branding/ndk-fashion-logo.png') }}"
+                             alt="{{ $siteSettings['site_name'] ?? 'NDK Fashion' }}"
                              class="ptl-logo-img">
                     </a>
 

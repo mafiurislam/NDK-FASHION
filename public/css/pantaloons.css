@@ -205,10 +205,11 @@ button, input, select, textarea {
 }
 
 .ptl-logo-img {
-    width: 230px;
-    height: 29px;
+    width: 70px;
+    height: 70px;
     object-fit: contain;
-    object-position: left center;
+    border-radius: 50%;
+    display: block;
 }
 
 .ptl-nav {
@@ -2102,7 +2103,7 @@ button, input, select, textarea {
    RESPONSIVE BREAKPOINTS (LAPTOP / TABLET / MOBILE)
 ========================================= */
 @media (max-width: 1260px) {
-    .ptl-logo-img { width: 175px; }
+    .ptl-logo-img { width: 60px; height: 60px; }
     .ptl-header-inner { padding: 0 24px; }
     .ptl-utility-inner { padding: 0 24px; }
     .ptl-trending-grid { grid-template-columns: repeat(4, 1fr); gap: 24px; }
@@ -2120,7 +2121,7 @@ button, input, select, textarea {
     .ptl-mobile-search-bar { display: block; }
     .ptl-header { height: auto; }
     .ptl-header-inner { height: 54px; padding: 0 14px; }
-    .ptl-logo-img { width: 128px; height: 22px; }
+    .ptl-logo-img { width: 42px; height: 42px; }
     .ptl-container { padding: 0 14px; }
 
     .ptl-hero-slide { aspect-ratio: 4 / 3.8; }
@@ -2358,9 +2359,11 @@ button, input, select, textarea {
     .ptl-header-inner { height: 50px; padding: 0 14px; }
     .ptl-mobile-toggle { color: #ffffff; }
     .ptl-logo-img {
-        width: 138px;
-        height: 22px;
-        filter: brightness(0) invert(1);
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        object-fit: contain;
+        filter: none;
     }
     .ptl-header-right { gap: 12px; }
     .ptl-header-right .ptl-icon-btn { color: #ffffff; }

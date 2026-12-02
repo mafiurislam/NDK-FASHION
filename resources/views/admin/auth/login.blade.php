@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Login — Pantaloons Control Panel</title>
+    <link rel="icon" type="image/png" href="{{ asset('uploads/branding/ndk-fashion-logo.png') }}">
     <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         *, *::before, *::after { box-sizing: border-box; }
@@ -101,7 +102,7 @@
         <div class="login-top-bar"></div>
         <div class="login-body">
             <div class="brand-pill">
-                <div class="brand-icon">P</div>
+                <img src="{{ asset('uploads/branding/ndk-fashion-logo.png') }}" alt="NDK Fashion" style="width:52px;height:52px;border-radius:50%;object-fit:contain;display:block;flex-shrink:0;">
                 <div>
                     <div style="font-size:19px;font-weight:800;color:#0f172a;letter-spacing:0.6px;">PANTALOONS</div>
                     <div style="font-size:12px;color:#00b0b5;font-weight:700;">Admin Control Dashboard</div>
