@@ -14,14 +14,20 @@ class CategoryController extends Controller
 {
     public function __construct(private readonly ImageUploadService $uploader) {}
 
-    public function index(): View
+    public function index(Request $request): View
     {
         $categories = Category::query()
             ->with('parent')
             ->withCount('products')
+            ->when($request->filled('q'), function ($q) use ($request): void {
+                $term = trim($request->string('q')->toString());
+                $q->where('name', 'like', "%{$term}%")
+                    ->orWhere('slug', 'like', "%{$term}%");
+            })
             ->orderBy('parent_id')
             ->orderBy('sort_order')
-            ->paginate(20);
+            ->paginate(25)
+            ->withQueryString();
 
         return view('admin.categories.index', ['categories' => $categories]);
     }
@@ -98,9 +104,13 @@ class CategoryController extends Controller
             $bannerPath = trim($validated['banner_url']);
         }
 
+        $slug = ! empty($validated['slug'])
+            ? Str::slug($validated['slug'])
+            : $this->uniqueSlug($validated['name'], $category?->id);
+
         return [
             'name' => $validated['name'],
-            'slug' => ! empty($validated['slug']) ? Str::slug($validated['slug']) : Str::slug($validated['name']),
+            'slug' => $slug,
             'parent_id' => $validated['parent_id'] ?? null,
             'section_group' => $validated['section_group'] ?? null,
             'description' => $validated['description'] ?? null,
@@ -112,5 +122,17 @@ class CategoryController extends Controller
             'story_label' => $validated['story_label'] ?? null,
             'is_active' => $request->boolean('is_active'),
         ];
+    }
+
+    private function uniqueSlug(string $name, ?int $ignoreId = null): string
+    {
+        $base = Str::slug($name) ?: 'category';
+        $slug = $base;
+        $i = 1;
+        while (Category::query()->where('slug', $slug)->when($ignoreId, fn ($q) => $q->where('id', '!=', $ignoreId))->exists()) {
+            $slug = $base.'-'.$i++;
+        }
+
+        return $slug;
     }
 }

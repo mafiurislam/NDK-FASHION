@@ -41,7 +41,7 @@
     </div>
 
     <div class="adm-table-wrap">
-        <table class="adm-table">
+        <table class="adm-table adm-mobile-cards">
             <thead>
                 <tr>
                     <th>Order #</th>
@@ -67,20 +67,20 @@
                         };
                     @endphp
                     <tr class="{{ !$order->is_seen_by_admin ? 'is-unseen' : '' }}">
-                        <td>
+                        <td class="no-label">
                             <strong>{{ $order->order_number }}</strong>
                             @if(!$order->is_seen_by_admin)
                                 <span class="adm-badge badge-red" style="font-size:10px;padding:2px 6px;">NEW</span>
                             @endif
                         </td>
-                        <td>{{ $order->customer_name }}<div style="font-size:11.5px;color:#64748b;">{{ $order->customer_phone }} • {{ $order->city }}</div></td>
-                        <td>{{ $order->items_count }}</td>
-                        <td><strong>₹ {{ number_format((float) $order->total_amount, 0) }}</strong></td>
-                        <td>
+                        <td data-label="Customer">{{ $order->customer_name }}<div style="font-size:11.5px;color:#64748b;">{{ $order->customer_phone }} • {{ $order->city }}</div></td>
+                        <td data-label="Items">{{ $order->items_count }}</td>
+                        <td data-label="Total"><strong>₹ {{ number_format((float) $order->total_amount, 0) }}</strong></td>
+                        <td data-label="Payment">
                             <span class="adm-badge badge-slate">{{ strtoupper($order->payment_method) }}</span>
                             <span class="adm-badge {{ $order->payment_status === 'paid' ? 'badge-green' : 'badge-amber' }}">{{ $order->payment_status }}</span>
                         </td>
-                        <td>
+                        <td data-label="Courier">
                             <div style="font-size:12px;font-weight:700;text-transform:capitalize;">{{ $order->courier_provider ?: $order->delivery_method }}</div>
                             @if($order->awb_code)
                                 <div style="font-size:11px;color:#0284c7;">AWB: {{ $order->awb_code }}</div>
@@ -88,9 +88,9 @@
                                 <div style="font-size:11px;color:#15803d;">SR #{{ $order->shiprocket_order_id }}</div>
                             @endif
                         </td>
-                        <td><span class="adm-badge {{ $badge }}">{{ $order->status }}</span></td>
-                        <td>{{ $order->created_at->format('d M Y') }}</td>
-                        <td>
+                        <td data-label="Status"><span class="adm-badge {{ $badge }}">{{ $order->status }}</span></td>
+                        <td data-label="Date">{{ $order->created_at->format('d M Y') }}</td>
+                        <td data-label="">
                             <div style="display:flex;gap:6px;">
                                 <a href="{{ route('admin.orders.show', $order) }}" class="adm-btn adm-btn-primary adm-btn-sm">Manage</a>
                                 <form action="{{ route('admin.orders.destroy', $order) }}" method="POST" onsubmit="return confirm('Delete order?')">

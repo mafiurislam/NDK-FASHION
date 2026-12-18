@@ -75,7 +75,7 @@ class BrandController extends Controller
 
         return [
             'name' => $validated['name'],
-            'slug' => $brand ? $brand->slug : Str::slug($validated['name']),
+            'slug' => $brand ? $brand->slug : $this->uniqueSlug($validated['name']),
             'tagline' => $validated['tagline'] ?? null,
             'description' => $validated['description'] ?? null,
             'banner_image' => $bannerPath,
@@ -83,5 +83,17 @@ class BrandController extends Controller
             'is_featured' => $request->boolean('is_featured'),
             'is_active' => $request->boolean('is_active'),
         ];
+    }
+
+    private function uniqueSlug(string $name, ?int $ignoreId = null): string
+    {
+        $base = Str::slug($name) ?: 'brand';
+        $slug = $base;
+        $i = 1;
+        while (Brand::query()->where('slug', $slug)->when($ignoreId, fn ($q) => $q->where('id', '!=', $ignoreId))->exists()) {
+            $slug = $base.'-'.$i++;
+        }
+
+        return $slug;
     }
 }

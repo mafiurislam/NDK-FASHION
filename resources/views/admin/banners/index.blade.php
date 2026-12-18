@@ -16,7 +16,7 @@
     </div>
 
     <div class="adm-table-wrap">
-        <table class="adm-table">
+        <table class="adm-table adm-mobile-cards">
             <thead>
                 <tr>
                     <th>Preview &amp; Title</th>
@@ -30,7 +30,7 @@
             <tbody>
                 @foreach($banners as $banner)
                     <tr>
-                        <td>
+                        <td class="no-label">
                             <div style="display:flex;align-items:center;gap:12px;">
                                 <img src="{{ $banner->desktop_image_url }}" alt="" style="width:74px;height:48px;border-radius:8px;object-fit:cover;">
                                 <div>
@@ -39,11 +39,11 @@
                                 </div>
                             </div>
                         </td>
-                        <td><span class="adm-badge badge-purple">{{ $placements[$banner->placement] ?? $banner->placement }}</span></td>
-                        <td><code>{{ $banner->link_url }}</code></td>
-                        <td>{{ $banner->sort_order }}</td>
-                        <td><span class="adm-badge {{ $banner->is_active ? 'badge-green' : 'badge-slate' }}">{{ $banner->is_active ? 'Live' : 'Hidden' }}</span></td>
-                        <td>
+                        <td data-label="Section"><span class="adm-badge badge-purple">{{ $placements[$banner->placement] ?? $banner->placement }}</span></td>
+                        <td data-label="Link"><code>{{ $banner->link_url }}</code></td>
+                        <td data-label="Order">{{ $banner->sort_order }}</td>
+                        <td data-label="Status"><span class="adm-badge {{ $banner->is_active ? 'badge-green' : 'badge-slate' }}">{{ $banner->is_active ? 'Live' : 'Hidden' }}</span></td>
+                        <td data-label="">
                             <div style="display:flex;gap:6px;">
                                 <a href="{{ route('admin.banners.edit', $banner) }}" class="adm-btn adm-btn-indigo adm-btn-sm">Edit</a>
                                 <form action="{{ route('admin.banners.destroy', $banner) }}" method="POST" onsubmit="return confirm('Delete this banner?')">

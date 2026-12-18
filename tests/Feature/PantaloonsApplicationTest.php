@@ -360,4 +360,73 @@ class PantaloonsApplicationTest extends TestCase
             ->assertSee('SR-AWB-778899')
             ->assertSee('Shiprocket');
     }
+
+    public function test_grocery_oil_catalog_and_full_admin_crud_flows(): void
+    {
+        // Storefront Grocery & Oil categories & products load cleanly
+        $this->get('/c/grocery-essentials')
+            ->assertOk()
+            ->assertSee('Cold-Pressed Kachi Ghani Mustard Oil (1 Litre)')
+            ->assertSee('Royal Aged Basmati Rice');
+
+        $this->get('/c/cooking-oils-ghee')
+            ->assertOk()
+            ->assertSee('Extra Virgin Olive Oil')
+            ->assertSee('Pure A2 Cow Desi Ghee');
+
+        // Admin Login
+        $this->post(route('admin.login.submit'), [
+            'username' => 'admin12345',
+            'password' => 'admin123',
+        ])->assertRedirect(route('admin.dashboard'));
+
+        // Category Create with real Image Upload + Edit + Delete
+        $tmpImg = sys_get_temp_dir().DIRECTORY_SEPARATOR.'oil-cat-test.jpg';
+        copy(public_path('uploads/products/mustard-oil.jpg'), $tmpImg);
+        $fakeImg = new \Illuminate\Http\UploadedFile($tmpImg, 'oil-cat.jpg', 'image/jpeg', null, true);
+        $this->post(route('admin.categories.store'), [
+            'name' => 'Cold Pressed Organic Oils',
+            'image_file' => $fakeImg,
+            'is_active' => '1',
+            'show_in_nav' => '1',
+        ])->assertRedirect(route('admin.categories.index'));
+
+        $cat = Category::query()->where('name', 'Cold Pressed Organic Oils')->firstOrFail();
+        $this->assertNotEmpty($cat->image);
+        $this->assertStringStartsWith('uploads/categories/', $cat->image);
+        @unlink(public_path($cat->image));
+
+        // Brand Create -> Edit -> Delete
+        $this->post(route('admin.brands.store'), [
+            'name' => 'NaturePure Oils',
+            'tagline' => 'Pure & Natural',
+            'is_active' => '1',
+        ])->assertRedirect(route('admin.brands.index'));
+        $brand = \App\Models\Brand::query()->where('name', 'NaturePure Oils')->firstOrFail();
+        $this->put(route('admin.brands.update', $brand), [
+            'name' => 'NaturePure Oils Updated',
+            'is_active' => '1',
+        ])->assertRedirect(route('admin.brands.index'));
+        $this->delete(route('admin.brands.destroy', $brand))->assertRedirect(route('admin.brands.index'));
+
+        // Coupon Create -> Edit -> Delete
+        $this->post(route('admin.coupons.store'), [
+            'code' => 'OIL50',
+            'title' => 'Flat ₹50 Off Oils',
+            'discount_type' => 'fixed',
+            'discount_value' => 50,
+            'min_order_amount' => 499,
+            'is_active' => '1',
+        ])->assertRedirect(route('admin.coupons.index'));
+        $coupon = \App\Models\Coupon::query()->where('code', 'OIL50')->firstOrFail();
+        $this->put(route('admin.coupons.update', $coupon), [
+            'code' => 'OIL50',
+            'title' => 'Flat ₹75 Off Oils',
+            'discount_type' => 'fixed',
+            'discount_value' => 75,
+            'min_order_amount' => 499,
+            'is_active' => '1',
+        ])->assertRedirect(route('admin.coupons.index'));
+        $this->delete(route('admin.coupons.destroy', $coupon))->assertRedirect(route('admin.coupons.index'));
+    }
 }

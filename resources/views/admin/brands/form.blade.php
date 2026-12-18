@@ -25,7 +25,8 @@
                 </div>
                 <div class="adm-field">
                     <label>Upload Brand Showcase Image</label>
-                    <input type="file" name="banner_file" accept="image/*" class="adm-input">
+                    <input type="file" name="banner_file" accept="image/*" class="adm-input" onchange="if(this.files[0]){document.getElementById('brandImgPreview').src=URL.createObjectURL(this.files[0]);document.getElementById('brandImgPreview').style.display='block';}">
+                    <img id="brandImgPreview" src="{{ $brand->banner_image ? $brand->banner_url : '' }}" alt="" style="width:68px;height:68px;object-fit:cover;border-radius:10px;margin-top:8px;{{ $brand->banner_image ? '' : 'display:none;' }}">
                 </div>
                 <div class="adm-field">
                     <label>OR Image URL</label>
