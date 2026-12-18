@@ -411,6 +411,8 @@ class PantaloonsSeeder extends Seeder
                     'shipping_address' => 'Flat 402, Skyline Residency, Main Boulevard',
                     'city' => $o['city'], 'state' => $o['state'], 'pincode' => $o['pin'],
                     'payment_method' => $o['pay_method'], 'payment_status' => $o['pay_status'], 'status' => $o['status'],
+                    'is_seen_by_admin' => in_array($o['status'], ['delivered', 'shipped'], true),
+                    'delivery_method' => 'standard',
                     'subtotal' => $subtotal, 'discount_amount' => $o['discount'], 'shipping_amount' => $shipping, 'total_amount' => $total,
                     'coupon_code' => $o['coupon'], 'created_at' => now()->subDays(4 - $idx),
                 ]);
@@ -456,6 +458,7 @@ class PantaloonsSeeder extends Seeder
         foreach ($settings as $set) {
             SiteSetting::query()->updateOrCreate(['key' => $set['key']], $set);
         }
+        SiteSetting::ensureDefaults();
         SiteSetting::clearCache();
     }
 }

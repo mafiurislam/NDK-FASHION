@@ -170,4 +170,194 @@ class PantaloonsApplicationTest extends TestCase
 
         $this->assertDatabaseMissing('products', ['id' => $created->id]);
     }
+
+    public function test_dashboard_has_no_kpi_cards_and_order_notifications_work(): void
+    {
+        $this->post(route('admin.login.submit'), [
+            'username' => 'admin12345',
+            'password' => 'admin123',
+        ])->assertRedirect(route('admin.dashboard'));
+
+        // Dashboard renders without KPI cards
+        $this->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertDontSee('adm-kpi-grid')
+            ->assertDontSee('TOTAL REVENUE');
+
+        // Seeded pending/confirmed orders are unseen, so notification endpoint reports them
+        $this->getJson(route('admin.notifications.orders'))
+            ->assertOk()
+            ->assertJsonPath('unseen_count', 2);
+
+        $unseenOrder = Order::query()->where('is_seen_by_admin', false)->firstOrFail();
+
+        // Viewing an order marks it as seen
+        $this->get(route('admin.orders.show', $unseenOrder))->assertOk();
+        $this->assertTrue($unseenOrder->fresh()->is_seen_by_admin);
+
+        // Marking all seen clears remaining unseen count
+        $this->post(route('admin.orders.mark-seen'))->assertRedirect();
+        $this->getJson(route('admin.notifications.orders'))
+            ->assertOk()
+            ->assertJsonPath('unseen_count', 0);
+    }
+
+    public function test_admin_payments_razorpay_phonepe_shiprocket_whatsapp_and_categories_crud(): void
+    {
+        $this->post(route('admin.login.submit'), [
+            'username' => 'admin12345',
+            'password' => 'admin123',
+        ])->assertRedirect(route('admin.dashboard'));
+
+        // Configure Razorpay & PhonePe number
+        $this->post(route('admin.payments.update'), [
+            'razorpay_enabled' => '1',
+            'razorpay_mode' => 'test',
+            'razorpay_key_id' => 'rzp_test_1234567890',
+            'razorpay_key_secret' => 'secret_demo_key',
+            'phonepe_enabled' => '1',
+            'phonepe_number' => '9988776655',
+            'upi_id' => 'ndk@ybl',
+            'upi_merchant_name' => 'NDK Fashion',
+            'cod_enabled' => '1',
+        ])->assertRedirect();
+
+        // Configure Shiprocket & shipping rates
+        $this->post(route('admin.shipping.update'), [
+            'shiprocket_enabled' => '1',
+            'shiprocket_email' => 'ops@ndkfashion.com',
+            'shiprocket_pickup_location' => 'MainWarehouse',
+            'free_shipping_threshold' => '1500',
+            'standard_shipping_fee' => '79',
+            'express_shipping_enabled' => '1',
+            'express_shipping_fee' => '149',
+            'store_pickup_enabled' => '1',
+        ])->assertRedirect();
+
+        // Update WhatsApp number & site name
+        $this->post(route('admin.settings.update'), [
+            'whatsapp_enabled_present' => '1',
+            'whatsapp_enabled' => '1',
+            'settings' => [
+                'whatsapp_number' => '919988776655',
+                'whatsapp_message' => 'Hello NDK!',
+            ],
+        ])->assertRedirect();
+
+        // Verify storefront reflects WhatsApp & Checkout reflects Razorpay + PhonePe number
+        $this->get('/')->assertOk()->assertSee('https://wa.me/919988776655');
+
+        $product = Product::query()->firstOrFail();
+        $this->post(route('cart.add'), [
+            'product_id' => $product->id,
+            'size' => 'M',
+            'quantity' => 1,
+        ])->assertRedirect(route('cart.index'));
+
+        $this->get(route('checkout.index'))
+            ->assertOk()
+            ->assertSee('Razorpay Secure Pay')
+            ->assertSee('9988776655');
+
+        // Category CRUD
+        $this->post(route('admin.categories.store'), [
+            'name' => 'Festive Kurta Edit',
+            'sort_order' => 5,
+            'show_in_nav' => '1',
+            'is_active' => '1',
+        ])->assertRedirect(route('admin.categories.index'));
+
+        $cat = Category::query()->where('slug', 'festive-kurta-edit')->firstOrFail();
+
+        $this->put(route('admin.categories.update', $cat), [
+            'name' => 'Festive Kurta Edit Updated',
+            'slug' => 'festive-kurta-edit',
+            'sort_order' => 6,
+            'is_active' => '1',
+        ])->assertRedirect(route('admin.categories.index'));
+
+        $this->assertDatabaseHas('categories', ['id' => $cat->id, 'name' => 'Festive Kurta Edit Updated']);
+
+        $this->delete(route('admin.categories.destroy', $cat))
+            ->assertRedirect(route('admin.categories.index'));
+
+        $this->assertDatabaseMissing('categories', ['id' => $cat->id]);
+    }
+
+    public function test_razorpay_checkout_verification_and_order_shipping_tracking(): void
+    {
+        $this->post(route('admin.login.submit'), [
+            'username' => 'admin12345',
+            'password' => 'admin123',
+        ])->assertRedirect(route('admin.dashboard'));
+
+        $this->get(route('admin.payments.index'))->assertOk()->assertSee('Razorpay');
+        $this->get(route('admin.shipping.index'))->assertOk()->assertSee('Shiprocket');
+
+        // Configure Razorpay with empty key_secret (standard key-only mode) or known secret
+        $this->post(route('admin.payments.update'), [
+            'razorpay_enabled' => '1',
+            'razorpay_mode' => 'test',
+            'razorpay_key_id' => 'rzp_test_verify123',
+            'razorpay_key_secret' => '',
+            'phonepe_enabled' => '1',
+            'cod_enabled' => '1',
+        ])->assertRedirect();
+
+        // Logout admin before testing customer checkout or test directly
+        $this->post(route('admin.logout'))->assertRedirect(route('admin.login'));
+
+        $product = Product::query()->firstOrFail();
+        $this->post(route('cart.add'), [
+            'product_id' => $product->id,
+            'size' => 'M',
+            'quantity' => 1,
+        ])->assertRedirect(route('cart.index'));
+
+        $response = $this->postJson(route('checkout.store'), [
+            'customer_name' => 'Riya Sen',
+            'customer_email' => 'riya@example.com',
+            'customer_phone' => '9876501234',
+            'shipping_address' => '45 Salt Lake',
+            'city' => 'Kolkata',
+            'state' => 'West Bengal',
+            'pincode' => '700091',
+            'payment_method' => 'razorpay',
+            'delivery_method' => 'express',
+        ]);
+
+        $response->assertOk()
+            ->assertJsonPath('ok', true)
+            ->assertJsonPath('razorpay', true)
+            ->assertJsonPath('key_id', 'rzp_test_verify123');
+
+        $orderNumber = $response->json('order_number');
+        $this->postJson(route('checkout.razorpay.verify'), [
+            'order_number' => $orderNumber,
+            'razorpay_payment_id' => 'pay_demo_999888',
+        ])->assertOk()->assertJsonPath('ok', true);
+
+        $order = Order::query()->where('order_number', $orderNumber)->firstOrFail();
+        $this->assertEquals('paid', $order->payment_status);
+        $this->assertEquals('confirmed', $order->status);
+        $this->assertFalse($order->is_seen_by_admin);
+
+        // Login as admin and assign Shiprocket / AWB tracking
+        $this->post(route('admin.login.submit'), [
+            'username' => 'admin12345',
+            'password' => 'admin123',
+        ])->assertRedirect(route('admin.dashboard'));
+
+        $this->patch(route('admin.orders.shipping', $order), [
+            'delivery_method' => 'express',
+            'courier_provider' => 'Shiprocket',
+            'awb_code' => 'SR-AWB-778899',
+            'tracking_url' => 'https://shiprocket.co/tracking/SR-AWB-778899',
+        ])->assertRedirect();
+
+        $this->get(route('pages.track', ['order_number' => $orderNumber]))
+            ->assertOk()
+            ->assertSee('SR-AWB-778899')
+            ->assertSee('Shiprocket');
+    }
 }

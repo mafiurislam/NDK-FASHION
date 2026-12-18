@@ -8,8 +8,10 @@ use App\Http\Controllers\Admin\CouponController as AdminCouponController;
 use App\Http\Controllers\Admin\CustomerController as AdminCustomerController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
+use App\Http\Controllers\Admin\PaymentSettingController as AdminPaymentSettingController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Admin\SettingController as AdminSettingController;
+use App\Http\Controllers\Admin\ShippingSettingController as AdminShippingSettingController;
 use App\Http\Controllers\Admin\StoreController as AdminStoreController;
 use App\Http\Controllers\Storefront\CartController;
 use App\Http\Controllers\Storefront\CatalogController;
@@ -47,6 +49,7 @@ Route::post('/cart/coupon', [CartController::class, 'applyCoupon'])->name('cart.
 
 Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout.index');
 Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
+Route::post('/checkout/razorpay/verify', [CheckoutController::class, 'verifyRazorpay'])->name('checkout.razorpay.verify');
 Route::get('/order-success/{orderNumber}', [CheckoutController::class, 'success'])->name('checkout.success');
 
 // Wishlist
@@ -86,9 +89,14 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
         Route::resource('coupons', AdminCouponController::class)->except(['show']);
         Route::resource('stores', AdminStoreController::class)->except(['show']);
 
+        Route::get('/notifications/orders', [AdminOrderController::class, 'notifications'])->name('notifications.orders');
+
         Route::get('/orders', [AdminOrderController::class, 'index'])->name('orders.index');
+        Route::post('/orders/mark-seen', [AdminOrderController::class, 'markAllSeen'])->name('orders.mark-seen');
         Route::get('/orders/{order}', [AdminOrderController::class, 'show'])->name('orders.show');
         Route::patch('/orders/{order}/status', [AdminOrderController::class, 'updateStatus'])->name('orders.status');
+        Route::patch('/orders/{order}/shipping', [AdminOrderController::class, 'updateShipping'])->name('orders.shipping');
+        Route::post('/orders/{order}/shiprocket', [AdminOrderController::class, 'pushToShiprocket'])->name('orders.shiprocket');
         Route::delete('/orders/{order}', [AdminOrderController::class, 'destroy'])->name('orders.destroy');
 
         Route::get('/customers', [AdminCustomerController::class, 'index'])->name('customers.index');
@@ -105,6 +113,13 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
         Route::get('/messages', [AdminCustomerController::class, 'messages'])->name('messages.index');
         Route::patch('/messages/{message}/replied', [AdminCustomerController::class, 'markMessageReplied'])->name('messages.replied');
         Route::delete('/messages/{message}', [AdminCustomerController::class, 'destroyMessage'])->name('messages.destroy');
+
+        Route::get('/payments', [AdminPaymentSettingController::class, 'index'])->name('payments.index');
+        Route::post('/payments', [AdminPaymentSettingController::class, 'update'])->name('payments.update');
+
+        Route::get('/shipping', [AdminShippingSettingController::class, 'index'])->name('shipping.index');
+        Route::post('/shipping', [AdminShippingSettingController::class, 'update'])->name('shipping.update');
+        Route::post('/shipping/test-shiprocket', [AdminShippingSettingController::class, 'testShiprocket'])->name('shipping.test-shiprocket');
 
         Route::get('/settings', [AdminSettingController::class, 'index'])->name('settings.index');
         Route::post('/settings', [AdminSettingController::class, 'update'])->name('settings.update');

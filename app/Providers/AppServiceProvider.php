@@ -3,6 +3,8 @@
 namespace App\Providers;
 
 use App\Models\Category;
+use App\Models\ContactMessage;
+use App\Models\Order;
 use App\Models\SiteSetting;
 use App\Models\Store;
 use App\Models\Wishlist;
@@ -27,6 +29,8 @@ class AppServiceProvider extends ServiceProvider
             if (! Schema::hasTable('categories')) {
                 return;
             }
+
+            SiteSetting::ensureDefaults();
 
             $navCategories = Category::query()
                 ->whereNull('parent_id')
@@ -57,6 +61,28 @@ class AppServiceProvider extends ServiceProvider
                 'wishlistIds' => $wishlistIds,
                 'wishlistCount' => count($wishlistIds),
                 'headerStores' => $headerStores,
+            ]);
+        });
+
+        View::composer(['layouts.admin', 'admin.*'], function ($view): void {
+            if (! Schema::hasTable('orders') || ! Schema::hasTable('site_settings')) {
+                return;
+            }
+
+            SiteSetting::ensureDefaults();
+
+            $unseenOrdersQuery = Order::query()->where('is_seen_by_admin', false);
+            $unseenOrdersCount = (clone $unseenOrdersQuery)->count();
+            $unseenOrdersPreview = (clone $unseenOrdersQuery)->latest()->take(6)->get();
+            $unreadMessagesCount = Schema::hasTable('contact_messages')
+                ? ContactMessage::query()->where('status', 'new')->count()
+                : 0;
+
+            $view->with([
+                'adminSiteSettings' => SiteSetting::allKeyed(),
+                'unseenOrdersCount' => $unseenOrdersCount,
+                'unseenOrdersPreview' => $unseenOrdersPreview,
+                'unreadMessagesCount' => $unreadMessagesCount,
             ]);
         });
     }

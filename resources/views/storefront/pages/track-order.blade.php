@@ -45,9 +45,15 @@
                     </div>
                 @endif
 
-                <div style="border-top:1px solid #eee;padding-top:14px;font-size:13.5px;">
+                <div style="border-top:1px solid #eee;padding-top:14px;font-size:13.5px;line-height:1.7;">
                     <strong>Recipient:</strong> {{ $order->customer_name }} — {{ $order->shipping_address }}, {{ $order->city }} ({{ $order->pincode }})<br>
-                    <strong>Total Amount:</strong> {{ $currency }} {{ number_format((float) $order->total_amount, 0) }} ({{ strtoupper($order->payment_method) }})
+                    <strong>Total Amount:</strong> {{ $currency }} {{ number_format((float) $order->total_amount, 0) }} ({{ strtoupper($order->payment_method) }})<br>
+                    @if($order->courier_provider || $order->awb_code)
+                        <strong>Courier / AWB:</strong> {{ $order->courier_provider ?: 'Shiprocket' }} {{ $order->awb_code ? '• AWB '.$order->awb_code : '' }}
+                        @if($order->tracking_url)
+                            — <a href="{{ $order->tracking_url }}" target="_blank" style="color:var(--ptl-teal-dark);font-weight:700;text-decoration:underline;">Live Courier Tracking ↗</a>
+                        @endif
+                    @endif
                 </div>
             </div>
         @else

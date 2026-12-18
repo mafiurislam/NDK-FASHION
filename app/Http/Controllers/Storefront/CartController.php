@@ -168,7 +168,8 @@ class CartController extends Controller
         $couponDiscount = $coupon ? $coupon->calculateDiscount((float) $subtotal) : 0.0;
 
         $freeShippingThreshold = (float) SiteSetting::getValue('free_shipping_threshold', '1000');
-        $shipping = ($subtotal > 0 && $subtotal < $freeShippingThreshold) ? 99.0 : 0.0;
+        $standardShippingFee = (float) SiteSetting::getValue('standard_shipping_fee', '99');
+        $shipping = ($subtotal > 0 && $subtotal < $freeShippingThreshold) ? $standardShippingFee : 0.0;
         $grandTotal = max(0, $subtotal - $couponDiscount + $shipping);
 
         return [
@@ -179,6 +180,7 @@ class CartController extends Controller
             'coupon' => $coupon,
             'coupon_discount' => $couponDiscount,
             'shipping' => $shipping,
+            'standard_shipping_fee' => $standardShippingFee,
             'grand_total' => $grandTotal,
             'free_shipping_threshold' => $freeShippingThreshold,
         ];

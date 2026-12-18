@@ -39,7 +39,11 @@
             <h3 style="font-family:var(--font-serif);font-size:20px;margin:0 0 12px;">Reach Pantaloons Care</h3>
             <p style="font-size:13.5px;margin:0 0 10px;"><strong>Toll Free:</strong> {{ $siteSettings['support_phone'] ?? '1800-103-7527' }}</p>
             <p style="font-size:13.5px;margin:0 0 10px;"><strong>Timings:</strong> {{ $siteSettings['support_hours'] ?? '10am to 10pm' }}</p>
-            <p style="font-size:13.5px;margin:0;"><strong>Email:</strong> {{ $siteSettings['support_email'] ?? 'customercare@abfrl.adityabirla.com' }}</p>
+            <p style="font-size:13.5px;margin:0 0 10px;"><strong>Email:</strong> {{ $siteSettings['support_email'] ?? 'customercare@abfrl.adityabirla.com' }}</p>
+            @if(($siteSettings['whatsapp_enabled'] ?? '1') === '1' && !empty($siteSettings['whatsapp_number']))
+                @php $waDigitsContact = preg_replace('/[^0-9]/', '', $siteSettings['whatsapp_number']); @endphp
+                <p style="font-size:13.5px;margin:0;"><strong>WhatsApp:</strong> <a href="https://wa.me/{{ $waDigitsContact }}" target="_blank" style="color:var(--ptl-teal-dark);font-weight:700;">+{{ $waDigitsContact }}</a></p>
+            @endif
         </div>
     </div>
 </div>

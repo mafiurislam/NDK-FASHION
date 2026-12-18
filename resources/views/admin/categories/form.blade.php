@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 
 @section('title', $category->exists ? 'Edit Category' : 'Add Category')
-@section('page_title', $category->exists ? 'Edit Category' : 'Add New Category')
+@section('page_title', $category->exists ? 'Edit Category: '.$category->name : 'Add New Category')
 
 @section('content')
 <div class="adm-card">
@@ -20,7 +20,7 @@
                     <input type="text" name="name" required value="{{ old('name', $category->name) }}" class="adm-input">
                 </div>
                 <div class="adm-field">
-                    <label>URL Slug (optional)</label>
+                    <label>URL Slug (optional — auto-generated if blank)</label>
                     <input type="text" name="slug" value="{{ old('slug', $category->slug) }}" class="adm-input">
                 </div>
                 <div class="adm-field">
@@ -41,8 +41,27 @@
                     <input type="number" name="sort_order" value="{{ old('sort_order', $category->sort_order ?? 0) }}" class="adm-input">
                 </div>
                 <div class="adm-field">
-                    <label>Category Image URL</label>
+                    <label>Story Strip Label (Optional)</label>
+                    <input type="text" name="story_label" value="{{ old('story_label', $category->story_label) }}" placeholder="e.g. Autumn Winter" class="adm-input">
+                </div>
+                <div class="adm-field">
+                    <label>Upload Category Thumbnail Image</label>
+                    <input type="file" name="image_file" accept="image/*" class="adm-input">
+                    @if($category->image)
+                        <img src="{{ $category->image_url }}" alt="" style="width:64px;height:64px;object-fit:cover;border-radius:10px;margin-top:8px;border:1px solid #e2e8f0;">
+                    @endif
+                </div>
+                <div class="adm-field">
+                    <label>OR Category Image URL</label>
                     <input type="text" name="image_url" value="{{ old('image_url', $category->image) }}" class="adm-input">
+                </div>
+                <div class="adm-field">
+                    <label>Upload Category Banner Image (Optional)</label>
+                    <input type="file" name="banner_file" accept="image/*" class="adm-input">
+                </div>
+                <div class="adm-field">
+                    <label>OR Banner Image URL</label>
+                    <input type="text" name="banner_url" value="{{ old('banner_url', $category->banner_image) }}" class="adm-input">
                 </div>
             </div>
 
@@ -51,9 +70,10 @@
                 <textarea name="description" rows="2" class="adm-textarea">{{ old('description', $category->description) }}</textarea>
             </div>
 
-            <div style="display:flex;gap:18px;margin-bottom:20px;">
-                <label style="display:flex;align-items:center;gap:6px;font-weight:600;"><input type="checkbox" name="show_in_nav" value="1" @checked(old('show_in_nav', $category->show_in_nav))> Show in Top Navigation Bar</label>
-                <label style="display:flex;align-items:center;gap:6px;font-weight:600;"><input type="checkbox" name="is_active" value="1" @checked(old('is_active', $category->is_active ?? true))> Active</label>
+            <div style="display:flex;gap:22px;flex-wrap:wrap;padding:12px 16px;background:#f8fafc;border-radius:12px;margin-bottom:20px;">
+                <label class="adm-switch"><input type="checkbox" name="show_in_nav" value="1" @checked(old('show_in_nav', $category->show_in_nav))> <span>Show in Top Navigation Bar</span></label>
+                <label class="adm-switch"><input type="checkbox" name="show_in_story" value="1" @checked(old('show_in_story', $category->show_in_story))> <span>Show in Story Strip</span></label>
+                <label class="adm-switch"><input type="checkbox" name="is_active" value="1" @checked(old('is_active', $category->is_active ?? true))> <span>Active</span></label>
             </div>
 
             <button type="submit" class="adm-btn adm-btn-primary">Save Category</button>

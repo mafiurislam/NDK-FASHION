@@ -78,6 +78,9 @@ class CategoryController extends Controller
             'description' => ['nullable', 'string'],
             'image_url' => ['nullable', 'string', 'max:600'],
             'image_file' => ['nullable', 'image', 'max:4096'],
+            'banner_url' => ['nullable', 'string', 'max:600'],
+            'banner_file' => ['nullable', 'image', 'max:4096'],
+            'story_label' => ['nullable', 'string', 'max:80'],
             'sort_order' => ['nullable', 'integer'],
         ]);
 
@@ -88,15 +91,25 @@ class CategoryController extends Controller
             $imagePath = trim($validated['image_url']);
         }
 
+        $bannerPath = $category?->banner_image;
+        if ($request->hasFile('banner_file')) {
+            $bannerPath = $this->uploader->upload($request->file('banner_file'), 'categories');
+        } elseif (! empty($validated['banner_url'])) {
+            $bannerPath = trim($validated['banner_url']);
+        }
+
         return [
             'name' => $validated['name'],
-            'slug' => $validated['slug'] ? Str::slug($validated['slug']) : Str::slug($validated['name']),
+            'slug' => ! empty($validated['slug']) ? Str::slug($validated['slug']) : Str::slug($validated['name']),
             'parent_id' => $validated['parent_id'] ?? null,
             'section_group' => $validated['section_group'] ?? null,
             'description' => $validated['description'] ?? null,
             'image' => $imagePath,
+            'banner_image' => $bannerPath,
             'sort_order' => (int) ($validated['sort_order'] ?? 0),
             'show_in_nav' => $request->boolean('show_in_nav'),
+            'show_in_story' => $request->boolean('show_in_story'),
+            'story_label' => $validated['story_label'] ?? null,
             'is_active' => $request->boolean('is_active'),
         ];
     }

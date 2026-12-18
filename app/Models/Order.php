@@ -19,8 +19,19 @@ class Order extends Model
         'state',
         'pincode',
         'payment_method',
+        'payment_reference',
+        'razorpay_order_id',
+        'razorpay_payment_id',
+        'razorpay_signature',
         'payment_status',
+        'delivery_method',
+        'courier_provider',
+        'shiprocket_order_id',
+        'shiprocket_shipment_id',
+        'awb_code',
+        'tracking_url',
         'status',
+        'is_seen_by_admin',
         'subtotal',
         'discount_amount',
         'shipping_amount',
@@ -32,6 +43,7 @@ class Order extends Model
     protected function casts(): array
     {
         return [
+            'is_seen_by_admin' => 'boolean',
             'subtotal' => 'decimal:2',
             'discount_amount' => 'decimal:2',
             'shipping_amount' => 'decimal:2',

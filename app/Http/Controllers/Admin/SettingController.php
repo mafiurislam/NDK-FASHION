@@ -17,29 +17,43 @@ class SettingController extends Controller
 
     public function index(): View
     {
-        $settings = SiteSetting::query()->orderBy('group')->orderBy('id')->get()->groupBy('group');
+        SiteSetting::ensureDefaults();
+
+        $settings = SiteSetting::query()
+            ->whereNotIn('group', ['payment', 'shipping'])
+            ->orderBy('group')
+            ->orderBy('id')
+            ->get()
+            ->groupBy('group');
 
         return view('admin.settings.index', [
             'settingGroups' => $settings,
+            'settings' => SiteSetting::allKeyed(),
             'adminUser' => Auth::user(),
         ]);
     }
 
     public function update(Request $request): RedirectResponse
     {
+        SiteSetting::ensureDefaults();
+
         $values = $request->input('settings', []);
         foreach ($values as $key => $val) {
-            SiteSetting::query()->where('key', $key)->update(['value' => is_string($val) ? trim($val) : $val]);
+            SiteSetting::setValue((string) $key, is_string($val) ? trim($val) : $val);
+        }
+
+        if ($request->has('whatsapp_enabled_present')) {
+            SiteSetting::setValue('whatsapp_enabled', $request->boolean('whatsapp_enabled') ? '1' : '0', 'contact', 'Enable WhatsApp Support Button', 'boolean');
         }
 
         if ($request->hasFile('logo_file')) {
             $path = $this->uploader->upload($request->file('logo_file'), 'branding');
-            SiteSetting::query()->where('key', 'logo_url')->update(['value' => $path]);
+            SiteSetting::setValue('logo_url', $path, 'general', 'Logo URL', 'image');
         }
 
         SiteSetting::clearCache();
 
-        return back()->with('success', 'Site settings saved and live across the storefront!');
+        return back()->with('success', 'Site branding, WhatsApp & settings saved and live across the storefront!');
     }
 
     public function updatePassword(Request $request): RedirectResponse

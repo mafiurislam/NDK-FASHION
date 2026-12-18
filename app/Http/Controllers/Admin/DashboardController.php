@@ -11,6 +11,7 @@ use App\Models\Coupon;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\Review;
+use App\Models\SiteSetting;
 use App\Models\Subscriber;
 use App\Models\User;
 use Illuminate\View\View;
@@ -19,10 +20,13 @@ class DashboardController extends Controller
 {
     public function index(): View
     {
-        $stats = [
-            'revenue' => (float) Order::query()->where('status', '!=', 'cancelled')->sum('total_amount'),
+        SiteSetting::ensureDefaults();
+        $settings = SiteSetting::allKeyed();
+
+        $summary = [
             'orders_count' => Order::query()->count(),
             'pending_orders' => Order::query()->whereIn('status', ['pending', 'confirmed'])->count(),
+            'unseen_orders' => Order::query()->where('is_seen_by_admin', false)->count(),
             'products_count' => Product::query()->count(),
             'categories_count' => Category::query()->count(),
             'brands_count' => Brand::query()->count(),
@@ -33,7 +37,8 @@ class DashboardController extends Controller
             'unread_messages' => ContactMessage::query()->where('status', 'new')->count(),
         ];
 
-        $recentOrders = Order::query()->with('items')->latest()->take(6)->get();
+        $recentOrders = Order::query()->with('items')->latest()->take(7)->get();
+        $newOrderAlerts = Order::query()->where('is_seen_by_admin', false)->latest()->take(5)->get();
         $lowStockProducts = Product::query()->with('brand')->where('stock', '<=', 25)->orderBy('stock')->take(5)->get();
         $recentReviews = Review::query()->with('product')->latest()->take(4)->get();
 
@@ -49,20 +54,24 @@ class DashboardController extends Controller
                 ->sum('total_amount');
         }
 
-        $categoryDistribution = Category::query()
-            ->whereNull('parent_id')
-            ->withCount('children')
-            ->orderBy('sort_order')
-            ->get();
+        $integrations = [
+            'razorpay' => ($settings['razorpay_enabled'] ?? '0') === '1' && trim((string) ($settings['razorpay_key_id'] ?? '')) !== '',
+            'phonepe' => ($settings['phonepe_enabled'] ?? '1') === '1' && trim((string) ($settings['phonepe_number'] ?? '')) !== '',
+            'cod' => ($settings['cod_enabled'] ?? '1') === '1',
+            'shiprocket' => ($settings['shiprocket_enabled'] ?? '0') === '1' && trim((string) ($settings['shiprocket_email'] ?? '')) !== '',
+            'whatsapp' => ($settings['whatsapp_enabled'] ?? '1') === '1' && trim((string) ($settings['whatsapp_number'] ?? '')) !== '',
+        ];
 
         return view('admin.dashboard', [
-            'stats' => $stats,
+            'summary' => $summary,
+            'settings' => $settings,
+            'integrations' => $integrations,
             'recentOrders' => $recentOrders,
+            'newOrderAlerts' => $newOrderAlerts,
             'lowStockProducts' => $lowStockProducts,
             'recentReviews' => $recentReviews,
             'chartLabels' => $chartLabels,
             'chartValues' => $chartValues,
-            'categoryDistribution' => $categoryDistribution,
         ]);
     }
 }
